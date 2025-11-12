@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Interactive SVG Drawing Tool</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg:#f3f6f9;
+      --panel:#ffffff;
+      --accent:#2563eb;
+      --muted:#6b7280;
+      --shadow: 0 6px 20px rgba(16,24,40,0.06);
+    }
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:var(--bg);
+      display:flex;
+      gap:20px;
+      flex-direction:column;
+      align-items:center;
+      padding:20px;
+      min-height:100vh;
+      box-sizing:border-box;
+    }
+    .top {
+      width:100%;
+      max-width:1100px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    h1{ font-size:18px; margin:0; color:#111827; }
+    .toolbar{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      background:var(--panel);
+      padding:8px;
+      border-radius:10px;
+      box-shadow:var(--shadow);
+    }
+    label { font-size:13px; color:var(--muted); margin-right:6px; }
+    select,input[type="color"], input[type="number"], button {
+      padding:6px 8px;
+      border-radius:8px;
+      border:1px solid #e6eef8;
+      background:#fff;
+      font-size:13px;
+    }
+    button{
+      cursor:pointer;
+      border: none;
+      background:var(--accent);
+      color:#fff;
+    }
+    button.secondary{
+      background:#efefef; color:#111;
+    }
+    .canvas-wrap{
+      width:100%;
+      max-width:1100px;
+      background:var(--panel);
+      padding:12px;
+      border-radius:12px;
+      box-shadow:var(--shadow);
+      box-sizing:border-box;
+    }
+    .svg-canvas{
+      width:100%;
+      height:600px;
+      border-radius:8px;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+      overflow:hidden;
+      touch-action: none; /* important for touch dragging */
+    }
+    .hint{ color:var(--muted); font-size:13px; margin-left:8px; }
+    .controls-row{ display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
+    .status{ color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>Interactive SVG Drawing Tool</h1>
+    <div class="toolbar" role="toolbar" aria-label="drawing toolbar">
+      <label for="shape">Shape</label>
+      <select id="shape" title="Shape">
+        <option value="rect">Rectangle</option>
+        <option value="line">Line</option>
+        <option value="ellipse">Ellipse</option>
+      </select>
+
+      <label for="strokeColor">Color</label>
+      <input id="strokeColor" type="color" value="#111827" title="Stroke color" />
+
+      <label for="strokeWidth">Width</label>
+      <input id="strokeWidth" type="number" min="1" max="20" value="3" style="width:72px" title="Stroke width"/>
+
+      <button id="undo" class="secondary">Undo</button>
+      <button id="clear" class="secondary">Clear</button>
+      <button id="export">Export SVG</button>
+      <span class="hint">Click and drag on canvas to draw. Touch supported.</span>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <div class="controls-row">
+      <div class="status" id="status">Mode: <strong>Rectangle</strong></div>
+    </div>
+
+    <svg id="svgCanvas" class="svg-canvas" viewBox="0 0 1200 700" xmlns="http://www.w3.org/2000/svg" aria-label="Drawing canvas" role="img">
+      <defs>
+        <style type="text/css"><![CDATA[
+          .guide { fill: rgba(37,99,235,0.06); stroke: rgba(37,99,235,0.25); stroke-dasharray:4 4; }
+        ]]></style>
